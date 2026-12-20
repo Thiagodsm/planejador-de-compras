@@ -1,0 +1,356 @@
+{
+  "comentario": "Resultado esperado da fixture de exemplo com a configuracao de configuracao-exemplo.json: grupos de mesmo produto (1020/1021, 1022/1023, 1024/1025, 1026/1027), similares (1018/1019), a lista anterior de 13/12 (1001 e 1029), os registros por produto (embalagem 6 para 1008 e 1010, reposicao de 1,5 semana para 1018) e os canais de compra (distribuidor, fornecedor e atacadista, ver \"canais\"). Escrito a partir das regras da spec com um calculo independente do app.",
+  "configuracao": "configuracao-exemplo.json",
+  "totalPrevisto": 1034.3125,
+  "itens": [
+    {
+      "produtoId": "1001",
+      "categoria": "Bebidas",
+      "quantidade": 24,
+      "embalagem": 12,
+      "regra": "RN-15",
+      "total": 80.2392,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1002",
+      "categoria": "Bebidas",
+      "quantidade": 36,
+      "embalagem": 12,
+      "regra": "RN-15",
+      "total": 120.3588,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1004",
+      "categoria": "Bebidas",
+      "quantidade": 12,
+      "embalagem": 12,
+      "regra": "RN-15",
+      "total": 32.0796,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1005",
+      "categoria": "Bebidas",
+      "quantidade": 12,
+      "embalagem": 6,
+      "regra": "RN-15",
+      "total": 80.3196,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1006",
+      "categoria": "Bebidas",
+      "quantidade": 24,
+      "embalagem": 12,
+      "regra": "RN-15",
+      "total": 80.2392,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1007",
+      "categoria": "Bebidas",
+      "quantidade": 16,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 37.52,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1008",
+      "categoria": "Bebidas",
+      "quantidade": 6,
+      "embalagem": 6,
+      "regra": "RN-15",
+      "total": 52.2198,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1009",
+      "categoria": "Bebidas",
+      "quantidade": 8,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 32.1064,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1010",
+      "categoria": "Bebidas",
+      "quantidade": 12,
+      "embalagem": 6,
+      "regra": "RN-15",
+      "total": 72.2796,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1011",
+      "categoria": "Bebidas Alcoólicas",
+      "quantidade": 24,
+      "embalagem": 12,
+      "regra": "RN-15",
+      "total": 96.3192,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1012",
+      "categoria": "Bebidas Alcoólicas",
+      "quantidade": 12,
+      "embalagem": 12,
+      "regra": "RN-15",
+      "total": 64.2396,
+      "prioridade": false,
+      "coberturaAcimaDeN": true
+    },
+    {
+      "produtoId": "1013",
+      "categoria": "Mercearia",
+      "quantidade": 7,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 16.3681,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1014",
+      "categoria": "Mercearia",
+      "quantidade": 2,
+      "embalagem": 1,
+      "regra": "RN-16",
+      "total": 10.72,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1016",
+      "categoria": "Mercearia",
+      "quantidade": 1,
+      "embalagem": 1,
+      "regra": "RN-12",
+      "total": 18.0833,
+      "prioridade": false,
+      "coberturaAcimaDeN": true
+    },
+    {
+      "produtoId": "1017",
+      "categoria": "Mercearia",
+      "quantidade": 3,
+      "embalagem": 1,
+      "regra": "RN-12",
+      "total": 44.22,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1018",
+      "categoria": "Mercearia",
+      "quantidade": 3,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 20.0799,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1019",
+      "categoria": "Mercearia",
+      "quantidade": 2,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 13.3866,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1027",
+      "categoria": "Doces",
+      "quantidade": 13,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 121.069,
+      "prioridade": true,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1030",
+      "categoria": "Sem categoria",
+      "quantidade": 7,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 11.6781,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1031",
+      "categoria": "Sem categoria",
+      "quantidade": 5,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 6.6665,
+      "prioridade": false,
+      "coberturaAcimaDeN": false
+    },
+    {
+      "produtoId": "1033",
+      "categoria": "Mercearia",
+      "quantidade": 9,
+      "embalagem": 1,
+      "regra": "RN-15",
+      "total": 24.12,
+      "prioridade": true,
+      "coberturaAcimaDeN": false
+    }
+  ],
+  "subtotais": {
+    "Bebidas": 587.3622,
+    "Bebidas Alcoólicas": 160.5588,
+    "Doces": 121.069,
+    "Mercearia": 146.9779,
+    "Sem categoria": 18.3446
+  },
+  "canais": {
+    "distribuidor": [
+      "1001",
+      "1002",
+      "1004",
+      "1005",
+      "1006",
+      "1011"
+    ],
+    "fornecedor": [
+      "1013",
+      "1018",
+      "1019"
+    ],
+    "atacadista": [
+      "1030"
+    ]
+  },
+  "blocosCanal": [
+    {
+      "canal": "fornecedor",
+      "titulo": "Pedido a fornecedores",
+      "subtotal": 49.8346,
+      "categorias": {
+        "Mercearia": 49.8346
+      },
+      "itens": [
+        "1013",
+        "1018",
+        "1019"
+      ]
+    },
+    {
+      "canal": "distribuidor",
+      "titulo": "Distribuidor de bebidas",
+      "subtotal": 489.5556,
+      "categorias": {
+        "Bebidas": 393.2364,
+        "Bebidas Alcoólicas": 96.3192
+      },
+      "itens": [
+        "1001",
+        "1002",
+        "1004",
+        "1005",
+        "1006",
+        "1011"
+      ]
+    },
+    {
+      "canal": "atacadista",
+      "titulo": "Atacadista",
+      "subtotal": 11.6781,
+      "categorias": {
+        "Sem categoria": 11.6781
+      },
+      "itens": [
+        "1030"
+      ]
+    },
+    {
+      "canal": "a_definir",
+      "titulo": "Canal a definir",
+      "subtotal": 483.2442,
+      "categorias": {
+        "Bebidas": 194.1258,
+        "Bebidas Alcoólicas": 64.2396,
+        "Doces": 121.069,
+        "Mercearia": 97.1433,
+        "Sem categoria": 6.6665
+      },
+      "itens": [
+        "1007",
+        "1008",
+        "1009",
+        "1010",
+        "1012",
+        "1014",
+        "1016",
+        "1017",
+        "1027",
+        "1031",
+        "1033"
+      ]
+    }
+  ],
+  "revisar": [
+    {
+      "produtoId": "1022",
+      "alerta": "Estoque alto"
+    },
+    {
+      "produtoId": "1028",
+      "alerta": "Estoque alto"
+    },
+    {
+      "produtoId": "1029",
+      "alerta": "Possível item não lançado"
+    },
+    {
+      "produtoId": "1032",
+      "alerta": "Sem preço"
+    },
+    {
+      "produtoId": "1033",
+      "alerta": "Estoque negativo"
+    },
+    {
+      "produtoId": "1034",
+      "alerta": "Estoque alto"
+    },
+    {
+      "produtoId": "9001",
+      "alerta": "Vendido fora do planograma"
+    }
+  ],
+  "similares": {
+    "1018": "similar: PAO DE FORMA MARCAB 400G",
+    "1019": "similar: PAO DE FORMA MARCAA 400G, que vende mais — pode ser removido"
+  },
+  "aguardandoConfirmacao": [
+    "1029"
+  ],
+  "candidatosPendentes": [],
+  "semRegistros": {
+    "totalPrevisto": 1073.809,
+    "quantidadesQueOsRegistrosMudam": {
+      "1008": 8,
+      "1010": 9,
+      "1018": 9
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+coverage/
+
+# Segredos e arquivos locais
+.env
+.env.*
+*.local
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+*.log
+
+# Dados reais do comprador nunca entram no repositório (constituição, princípio IV; research D-11).
+# Só as planilhas fictícias de tests/fixtures/ são versionadas.
+*.xlsx
+*.xls
+*.csv
+~$*
+!tests/fixtures/**/*.xlsx
+!tests/fixtures/**/*.csv

@@ -1,0 +1,650 @@
+/* Primeiro para o celular: uma coluna, áreas de toque de pelo menos 44 px, contraste de pelo menos 4,5:1.
+   Nada de atributo `style` no HTML: a política de segurança do build só aceita estilos deste arquivo. */
+
+:root {
+  --fundo: #f4f2ec;
+  --superficie: #ffffff;
+  --texto: #1c1b19;
+  --texto-suave: #55524a;
+  --borda: #d5d0c2;
+  --primaria: #1d6b46;
+  --primaria-escura: #14513a;
+  --perigo: #a8271e;
+  --aviso-fundo: #fff4d6;
+  --aviso-borda: #c99700;
+  --aviso-texto: #4f3a00;
+  --erro-fundo: #fde8e6;
+  --erro-texto: #6e1812;
+  --ok-fundo: #e3f1e9;
+  --ok-texto: #12462e;
+  --destaque-fundo: #eef3ff;
+  --raio: 10px;
+  --toque: 2.75rem; /* 44 px */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.invisivel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible,
+input[type='date']:focus-within {
+  outline: 3px solid #1a4fd6;
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 0.75rem 6.5rem;
+}
+
+/* ---------- Topo e abas ---------- */
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--fundo);
+  padding-top: 0.5rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.titulo-app {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.abas {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.aba {
+  flex: 1;
+  min-height: var(--toque);
+  padding: 0.5rem 0.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--texto-suave);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+.aba[aria-selected='true'] {
+  color: var(--primaria-escura);
+  border-bottom-color: var(--primaria);
+}
+
+.painel {
+  padding-top: 1rem;
+}
+
+.painel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.painel h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.ajuda {
+  margin: 0 0 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}
+
+/* ---------- Cartões, campos e botões ---------- */
+
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Títulos dentro de um cartão: sem a folga grande do navegador. */
+.cartao h3,
+.cartao h4 {
+  margin: 0.1rem 0 0.5rem;
+}
+
+.cartao > h4:not(:first-child) {
+  margin-top: 1rem;
+}
+
+/* O "(ID 1010)" de um produto fica inteiro numa linha só. */
+.nao-quebra {
+  white-space: nowrap;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.campo label,
+.rotulo {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Dentro de um campo, a ajuda já está a um gap do campo: sem a folga de parágrafo. */
+.campo > .ajuda {
+  margin: 0;
+}
+
+/* O motivo de um valor recusado fica junto do campo, na cor de erro e sem depender só dela (a borda também muda). */
+.erro-campo {
+  color: var(--erro-texto);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--perigo);
+  border-width: 2px;
+}
+
+.campo-linha {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.campo-linha .campo {
+  flex: 1 1 9rem;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='date'],
+input[type='search'],
+select {
+  min-height: var(--toque);
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  color: var(--texto);
+  background: #fff;
+  border: 1px solid #8f8a7c;
+  border-radius: 8px;
+  width: 100%;
+}
+
+input[type='file'] {
+  font: inherit;
+  width: 100%;
+  padding: 0.5rem 0;
+}
+
+input[type='file']::file-selector-button {
+  min-height: var(--toque);
+  padding: 0.5rem 1rem;
+  margin-right: 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primaria-escura);
+  background: var(--ok-fundo);
+  border: 1px solid var(--primaria);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.botao {
+  min-height: var(--toque);
+  min-width: var(--toque);
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primaria-escura);
+  background: #fff;
+  border: 1px solid var(--primaria);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: var(--ok-fundo);
+}
+
+.botao-primario {
+  color: #fff;
+  background: var(--primaria);
+}
+
+.botao-primario:hover {
+  background: var(--primaria-escura);
+}
+
+.botao-perigo {
+  color: var(--perigo);
+  border-color: var(--perigo);
+}
+
+.botao-perigo:hover {
+  background: var(--erro-fundo);
+}
+
+.botao-texto {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+
+.botao[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.botao-largo {
+  width: 100%;
+}
+
+.linha-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+details.opcional {
+  margin-bottom: 0.85rem;
+}
+
+details.opcional > summary {
+  min-height: var(--toque);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Mensagens ---------- */
+
+.caixa {
+  border-radius: var(--raio);
+  padding: 0.7rem 0.85rem;
+  margin: 0 0 0.85rem;
+  border: 1px solid;
+}
+
+.caixa ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.caixa > p {
+  margin: 0 0 0.5rem;
+}
+
+.caixa > p:last-child {
+  margin-bottom: 0;
+}
+
+.caixa-erro {
+  background: var(--erro-fundo);
+  color: var(--erro-texto);
+  border-color: var(--perigo);
+}
+
+.caixa-aviso {
+  background: var(--aviso-fundo);
+  color: var(--aviso-texto);
+  border-color: var(--aviso-borda);
+}
+
+.caixa-ok {
+  background: var(--ok-fundo);
+  color: var(--ok-texto);
+  border-color: var(--primaria);
+}
+
+.arquivo-reconhecido {
+  color: var(--ok-texto);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.arquivo-problema {
+  color: var(--erro-texto);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Lista de compras ---------- */
+
+.categoria {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1.05rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--texto);
+}
+
+.item {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.7rem 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Esmaecido sem opacity: ela baixava o texto para 2,97:1, e o item continua editável, então vale o contraste de 4,5:1. */
+.item-zerado {
+  background: var(--fundo);
+  border-style: dashed;
+}
+
+.item-zerado .item-topo,
+.item-zerado .valores {
+  color: var(--texto-suave);
+}
+
+.item-topo {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.marca {
+  display: inline-block;
+  margin: 0.15rem 0.25rem 0 0;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid;
+}
+
+.marca-zerado {
+  background: var(--erro-fundo);
+  color: var(--erro-texto);
+  border-color: var(--perigo);
+}
+
+.marca-similar {
+  background: var(--destaque-fundo);
+  color: #1c3a8a;
+  border-color: #5b78d6;
+}
+
+.marca-novo {
+  background: #1a4fd6;
+  color: #fff;
+  border-color: #1a4fd6;
+}
+
+.marca-cobertura,
+.marca-alerta {
+  background: var(--aviso-fundo);
+  color: var(--aviso-texto);
+  border-color: var(--aviso-borda);
+}
+
+.item-motivo {
+  margin: 0.2rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.item-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.quantidade {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.quantidade input {
+  width: 4.5rem;
+  text-align: center;
+}
+
+.quantidade .botao {
+  min-width: var(--toque);
+  padding: 0.5rem 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.item-base small.item-motivo {
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.valores {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.valores small {
+  display: block;
+  color: var(--texto-suave);
+}
+
+.subtotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.1rem 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.painel .titulo-canal {
+  margin: 1.75rem 0 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 1.1rem;
+  color: #fff;
+  background: var(--texto);
+  border-radius: 8px;
+}
+
+/* O subtotal do canal fecha o bloco do canal, no mesmo tom da barra de aviso (contraste de texto acima de 4,5:1). */
+.subtotal-canal {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 1.05rem;
+  background: var(--destaque-fundo);
+  border-radius: 8px;
+}
+
+.rodape-fixo {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--superficie);
+  border-top: 2px solid var(--texto);
+  padding: 0.6rem 0.75rem;
+}
+
+.rodape-conteudo {
+  max-width: 42rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.total-previsto {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.total-previsto small {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--texto-suave);
+}
+
+.total-previsto strong {
+  font-size: 1.3rem;
+}
+
+/* ---------- Decisões e configurações ---------- */
+
+.decisao {
+  border-left: 5px solid var(--aviso-borda);
+}
+
+.decisao-nova {
+  border-left-color: #1a4fd6;
+  background: var(--destaque-fundo);
+}
+
+.par-produtos {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+
+.produto-do-par {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.produto-do-par small {
+  display: block;
+  color: var(--texto-suave);
+}
+
+.produto-do-par .botao-texto {
+  padding-left: 0;
+}
+
+.lista-simples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista-simples li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.lista-simples li:last-child {
+  border-bottom: 0;
+}
+
+/* O texto ocupa o que sobra, e o botão ao lado não encolhe nem corta. */
+.lista-simples li > div:not(.acoes-do-item) {
+  flex: 1;
+  min-width: 0;
+}
+
+.lista-simples li > .botao,
+.acoes-do-item {
+  flex: none;
+}
+
+/* Dois botões de um item (Editar e Remover) um sobre o outro, com a mesma largura. */
+.acoes-do-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lista-simples small.item-motivo {
+  display: block;
+}
+
+.membros-do-grupo {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.lista-simples .membros-do-grupo li {
+  display: list-item;
+  padding: 0.1rem 0;
+  border-bottom: 0;
+}
+
+.resultados-busca {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow: auto;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.resultados-busca button {
+  display: block;
+  width: 100%;
+  min-height: var(--toque);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  font: inherit;
+  color: var(--texto);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--borda);
+  cursor: pointer;
+}
+
+.resultados-busca button:hover {
+  background: var(--ok-fundo);
+}
+
+.vazio {
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+@media (min-width: 40rem) {
+  .par-produtos {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,351 @@
+{
+  "comentario": "Resultado esperado da fixture de exemplo (periodo 10/10/2026 a 18/12/2026, 70 dias, parametros padrao). Escrito a partir das regras da spec com um calculo independente do app. Nao e gerado pelo app.",
+  "periodo": {
+    "inicio": "2026-10-10",
+    "fim": "2026-12-18",
+    "dias": 70
+  },
+  "padrao": {
+    "itens": [
+      {
+        "produtoId": "1001",
+        "categoria": "Bebidas",
+        "quantidade": 24,
+        "embalagem": 12,
+        "regra": "RN-15",
+        "total": 80.2392,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1002",
+        "categoria": "Bebidas",
+        "quantidade": 36,
+        "embalagem": 12,
+        "regra": "RN-15",
+        "total": 120.3588,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1004",
+        "categoria": "Bebidas",
+        "quantidade": 12,
+        "embalagem": 12,
+        "regra": "RN-15",
+        "total": 32.0796,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1005",
+        "categoria": "Bebidas",
+        "quantidade": 12,
+        "embalagem": 6,
+        "regra": "RN-15",
+        "total": 80.3196,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1006",
+        "categoria": "Bebidas",
+        "quantidade": 24,
+        "embalagem": 12,
+        "regra": "RN-15",
+        "total": 80.2392,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1007",
+        "categoria": "Bebidas",
+        "quantidade": 16,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 37.52,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1008",
+        "categoria": "Bebidas",
+        "quantidade": 8,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 69.6264,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1009",
+        "categoria": "Bebidas",
+        "quantidade": 8,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 32.1064,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1010",
+        "categoria": "Bebidas",
+        "quantidade": 9,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 54.2097,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1011",
+        "categoria": "Bebidas Alcoólicas",
+        "quantidade": 24,
+        "embalagem": 12,
+        "regra": "RN-15",
+        "total": 96.3192,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1012",
+        "categoria": "Bebidas Alcoólicas",
+        "quantidade": 12,
+        "embalagem": 12,
+        "regra": "RN-15",
+        "total": 64.2396,
+        "prioridade": false,
+        "coberturaAcimaDeN": true
+      },
+      {
+        "produtoId": "1013",
+        "categoria": "Mercearia",
+        "quantidade": 7,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 16.3681,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1014",
+        "categoria": "Mercearia",
+        "quantidade": 2,
+        "embalagem": 1,
+        "regra": "RN-16",
+        "total": 10.72,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1016",
+        "categoria": "Mercearia",
+        "quantidade": 1,
+        "embalagem": 1,
+        "regra": "RN-12",
+        "total": 18.0833,
+        "prioridade": false,
+        "coberturaAcimaDeN": true
+      },
+      {
+        "produtoId": "1017",
+        "categoria": "Mercearia",
+        "quantidade": 3,
+        "embalagem": 1,
+        "regra": "RN-12",
+        "total": 44.22,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1018",
+        "categoria": "Mercearia",
+        "quantidade": 9,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 60.2397,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1019",
+        "categoria": "Mercearia",
+        "quantidade": 2,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 13.3866,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1022",
+        "categoria": "Higiene",
+        "quantidade": 3,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 14.0499,
+        "prioridade": true,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1027",
+        "categoria": "Doces",
+        "quantidade": 13,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 121.069,
+        "prioridade": true,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1029",
+        "categoria": "Frios e Laticínios",
+        "quantidade": 33,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 121.3839,
+        "prioridade": true,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1030",
+        "categoria": "Sem categoria",
+        "quantidade": 7,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 11.6781,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1031",
+        "categoria": "Sem categoria",
+        "quantidade": 5,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 6.6665,
+        "prioridade": false,
+        "coberturaAcimaDeN": false
+      },
+      {
+        "produtoId": "1033",
+        "categoria": "Mercearia",
+        "quantidade": 9,
+        "embalagem": 1,
+        "regra": "RN-15",
+        "total": 24.12,
+        "prioridade": true,
+        "coberturaAcimaDeN": false
+      }
+    ],
+    "subtotais": {
+      "Bebidas": 586.6989,
+      "Bebidas Alcoólicas": 160.5588,
+      "Doces": 121.069,
+      "Frios e Laticínios": 121.3839,
+      "Higiene": 14.0499,
+      "Mercearia": 187.1377,
+      "Sem categoria": 18.3446
+    },
+    "totalPrevisto": 1209.2428,
+    "revisar": [
+      {
+        "produtoId": "1020",
+        "alerta": "Código sem venda e zerado"
+      },
+      {
+        "produtoId": "1023",
+        "alerta": "Estoque alto"
+      },
+      {
+        "produtoId": "1025",
+        "alerta": "Código sem venda e zerado"
+      },
+      {
+        "produtoId": "1026",
+        "alerta": "Código sem venda e zerado"
+      },
+      {
+        "produtoId": "1028",
+        "alerta": "Estoque alto"
+      },
+      {
+        "produtoId": "1032",
+        "alerta": "Sem preço"
+      },
+      {
+        "produtoId": "1033",
+        "alerta": "Estoque negativo"
+      },
+      {
+        "produtoId": "1034",
+        "alerta": "Estoque alto"
+      },
+      {
+        "produtoId": "9001",
+        "alerta": "Vendido fora do planograma"
+      },
+      {
+        "par": [
+          "1018",
+          "1019"
+        ],
+        "alerta": "Possível duplicado ou similar"
+      },
+      {
+        "par": [
+          "1020",
+          "1021"
+        ],
+        "alerta": "Possível duplicado ou similar"
+      },
+      {
+        "par": [
+          "1022",
+          "1023"
+        ],
+        "alerta": "Possível duplicado ou similar"
+      },
+      {
+        "par": [
+          "1024",
+          "1025"
+        ],
+        "alerta": "Possível duplicado ou similar"
+      },
+      {
+        "par": [
+          "1026",
+          "1027"
+        ],
+        "alerta": "Possível duplicado ou similar"
+      }
+    ]
+  },
+  "ajusteBebidas30": {
+    "ajuste": {
+      "Bebidas": 30
+    },
+    "quantidadesAlteradas": {
+      "1001": 36,
+      "1002": 48,
+      "1003": 36,
+      "1007": 21,
+      "1008": 11,
+      "1009": 12,
+      "1010": 13
+    },
+    "totalPrevisto": 1487.8221,
+    "subtotalBebidas": 865.2782
+  },
+  "revisado": {
+    "revisoes": {
+      "1001": 36,
+      "1013": 0
+    },
+    "incluidos": {
+      "1003": 12
+    },
+    "totalPrevisto": 1273.1139
+  }
+}

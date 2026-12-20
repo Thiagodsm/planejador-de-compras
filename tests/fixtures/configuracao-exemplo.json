@@ -1,0 +1,42 @@
+{
+  "versao": 1,
+  "parametros": {
+    "percentualCompra": 0.33,
+    "gatilhoSemanas": 1.5,
+    "coberturaSemanas": 3,
+    "estoqueAltoSemanas": 8,
+    "limiteGiroBaixo": 1,
+    "limiteCaro": 20,
+    "semanasGiroBaixo": 4
+  },
+  "registros": [
+    { "produtoId": "1001", "canal": "distribuidor" },
+    { "produtoId": "1002", "canal": "distribuidor" },
+    { "produtoId": "1004", "canal": "distribuidor" },
+    { "produtoId": "1005", "canal": "distribuidor" },
+    { "produtoId": "1006", "canal": "distribuidor" },
+    { "produtoId": "1008", "embalagem": 6 },
+    { "produtoId": "1010", "embalagem": 6 },
+    { "produtoId": "1011", "canal": "distribuidor" },
+    { "produtoId": "1013", "canal": "fornecedor" },
+    { "produtoId": "1018", "reposicaoSemanas": 1.5, "canal": "fornecedor" },
+    { "produtoId": "1019", "canal": "fornecedor" },
+    { "produtoId": "1030", "canal": "atacadista" }
+  ],
+  "grupos": [
+    { "id": "g1", "tipo": "mesmo_produto", "membros": ["1020", "1021"], "principal": "1021", "decididoEm": "2026-12-13" },
+    { "id": "g2", "tipo": "mesmo_produto", "membros": ["1022", "1023"], "principal": "1022", "decididoEm": "2026-12-13" },
+    { "id": "g3", "tipo": "mesmo_produto", "membros": ["1024", "1025"], "principal": "1024", "decididoEm": "2026-12-13" },
+    { "id": "g4", "tipo": "mesmo_produto", "membros": ["1026", "1027"], "principal": "1027", "decididoEm": "2026-12-13" },
+    { "id": "g5", "tipo": "similar", "membros": ["1018", "1019"], "decididoEm": "2026-12-13" }
+  ],
+  "inativos": [],
+  "candidatosVistos": ["1018|1019", "1020|1021", "1022|1023", "1024|1025", "1026|1027"],
+  "ultimaLista": {
+    "geradaEm": "2026-12-13",
+    "itens": [
+      { "produtoId": "1001", "descricao": "REFRIG. MARCAF COLA LATA 350ML", "quantidade": 24 },
+      { "produtoId": "1029", "descricao": "LEITE INTEGRAL MARCAL 1L", "quantidade": 33 }
+    ]
+  }
+}

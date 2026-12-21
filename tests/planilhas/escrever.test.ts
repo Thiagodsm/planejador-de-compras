@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { montarArquivoLista } from '../../src/planilhas/escrever';
-import { arredondarCentavos } from '../../src/regras/precos';
 import { recalcularTotais } from '../../src/regras/lista';
 import type { AbaEscrita, ItemLista, ItemRevisar, ListaCompras } from '../../src/regras/tipos';
 import { PARAMETROS_PADRAO } from '../../src/regras/tipos';
+import { calcularFormulas, valoresRecalculados } from '../apoio/formulas';
 import { gravarPlanilhaEmBuffer, lerPlanilhaDeBuffer } from '../apoio/xlsx-node';
 
 function item(parcial: Partial<ItemLista> & Pick<ItemLista, 'produtoId' | 'descricao' | 'categoria'>): ItemLista {
@@ -69,6 +69,7 @@ const LEITE = item({
   prioridade: true,
   quantidadeSugerida: 33,
   quantidadeRevisada: 33,
+  precoVenda: 5.49,
   precoCompra: 5.49 * 0.67,
 });
 const CERVEJA = item({
@@ -80,6 +81,7 @@ const CERVEJA = item({
   quantidadeRevisada: 12,
   coberturaAcimaDeN: true,
   causaCobertura: 'embalagem',
+  precoVenda: 7.99,
   precoCompra: 7.99 * 0.67,
 });
 const AZEITE = item({
@@ -91,6 +93,7 @@ const AZEITE = item({
   regraAplicada: 'RN-12',
   coberturaAcimaDeN: true,
   causaCobertura: 'minimo_unidade',
+  precoVenda: 26.99,
   precoCompra: 26.99 * 0.67,
 });
 
@@ -135,7 +138,7 @@ describe('arquivo da lista (contracts/saida-lista-xlsx.md)', () => {
     expect(textoDe(lista, 0)).toBe('Lista de compras — 20/12/2026');
     expect(textoDe(lista, 1)).toBe('Vendas de 10/10/2026 a 18/12/2026 (70 dias) · Ajuste da semana: Bebidas +30%');
     expect(lista.linhas[2]?.every((c) => c.valor === null)).toBe(true);
-    expect(lista.linhas[3]?.map((c) => c.valor)).toEqual(['Produto', 'Qtd', 'Preço compra', 'Total']);
+    expect(lista.linhas[3]?.map((c) => c.valor)).toEqual(['Produto', 'Par', 'Qtd', 'Preço venda', 'Preço compra', 'Total', 'Observações']);
     expect(lista.linhas[3]?.every((c) => c.negrito)).toBe(true);
   });
 
@@ -157,40 +160,121 @@ describe('arquivo da lista (contracts/saida-lista-xlsx.md)', () => {
     expect(ultima[0]?.valor).toBe('TOTAL PREVISTO');
     expect(ultima[0]?.negrito).toBe(true);
     const totais = recalcularTotais([COCA, PAO_A, PAO_B, LEITE, CERVEJA, AZEITE]);
-    expect(ultima[3]?.valor).toBe(arredondarCentavos(totais.totalPrevisto));
+    expect(ultima[5]?.valor).toBeCloseTo(totais.totalPrevisto, 6);
   });
 
-  it('Qtd é texto "36 (3 × 12)" com embalagem e número sem embalagem; valores em R$ com 2 casas', () => {
+  it('cada item traz par, quantidade (sempre número), preço de venda, preço de compra e total, em R$ com 2 casas', () => {
     const lista = aba(arquivo, 'Lista');
     const linhaCoca = linhaDe(lista, 'Refrigerante cola lata 350 ml')!;
-    expect(linhaCoca[1]?.valor).toBe('36 (3 × 12)');
-    expect(linhaCoca[2]?.valor).toBe(arredondarCentavos(4.99 * 0.67));
-    expect(linhaCoca[2]?.formato).toBe('reais');
-    expect(linhaCoca[3]?.valor).toBe(arredondarCentavos(36 * 4.99 * 0.67));
-    const linhaPao = linhaDe(lista, 'Pão de forma marca A')!;
-    expect(linhaPao[1]?.valor).toBe(6);
+    expect(linhaCoca).toHaveLength(7);
+    expect(linhaCoca[0]?.valor).toBe('Refrigerante cola lata 350 ml'); // a descrição original, sem marcadores
+    expect(linhaCoca[1]?.valor).toBe(60); // par
+    expect(linhaCoca[2]?.valor).toBe(36); // Qtd é o número, mesmo com embalagem
+    expect(linhaCoca[3]).toMatchObject({ valor: 4.99, formato: 'reais' });
+    expect(linhaCoca[4]).toMatchObject({ valor: COCA.precoCompra, formato: 'reais' });
+    expect(linhaCoca[5]).toMatchObject({ valor: COCA.total, formato: 'reais' });
+    expect(linhaDe(lista, 'Pão de forma marca A')![2]?.valor).toBe(6);
+  });
+
+  it('a embalagem sai nas observações (coluna G) como "3 × 12", e só quando a quantidade fecha embalagens', () => {
+    const lista = aba(arquivo, 'Lista');
+    expect(linhaDe(lista, 'Refrigerante cola lata 350 ml')?.[6]?.valor).toBe('3 × 12');
+    expect(linhaDe(lista, 'Pão de forma marca A')?.[6]?.valor).not.toMatch(/\d × \d/);
+    const quebrada = montarArquivoLista(montarLista([{ ...COCA, quantidadeRevisada: 30, total: 30 * COCA.precoCompra }]));
+    expect(linhaDe(aba(quebrada, 'Lista'), 'Refrigerante')?.[6]?.valor).toBeNull();
+  });
+
+  it('o nome é sempre a descrição original do planograma; tudo o que se acrescenta fica na coluna G, a última, que dá para ocultar', () => {
+    const lista = aba(arquivo, 'Lista');
+    expect(lista.linhas[3]?.at(-1)?.valor).toBe('Observações');
+    expect(lista.larguras).toHaveLength(7);
+    for (const linha of lista.linhas.slice(3)) expect(linha, 'toda linha tem as 7 colunas').toHaveLength(7);
+    for (const item of [COCA, PAO_A, PAO_B, LEITE, CERVEJA, AZEITE]) {
+      const linha = linhaDe(lista, item.descricao)!;
+      expect(linha[0]?.valor, item.descricao).toBe(item.descricao);
+    }
+    // Nenhuma fórmula depende da coluna G: ocultá-la não muda nenhum total.
+    for (const celula of lista.linhas.flat()) {
+      if (celula.formula !== undefined) expect(celula.formula).not.toMatch(/G\d/);
+    }
+  });
+
+  it('preço de compra, total do item, subtotais e TOTAL PREVISTO são fórmulas, sem "=" no começo', () => {
+    const lista = aba(arquivo, 'Lista');
+    const numero = (linha: unknown) => lista.linhas.indexOf(linha as never) + 1;
+    const coca = linhaDe(lista, 'Refrigerante cola lata 350 ml')!;
+    expect(coca[3]?.formula).toBeUndefined(); // preço de venda é dado
+    expect(coca[4]?.formula).toBe(`D${numero(coca)}*(1-0.33)`);
+    expect(coca[5]?.formula).toBe(`C${numero(coca)}*E${numero(coca)}`);
+    const subtotalBebidas = linhaDe(lista, 'Subtotal Bebidas')!;
+    const primeira = numero(linhaDe(lista, 'Bebidas')!) + 1;
+    expect(subtotalBebidas[5]?.formula).toBe(`SUM(F${primeira}:F${numero(subtotalBebidas) - 1})`);
+    const subtotais = lista.linhas.filter((l) => String(l[0]?.valor).startsWith('Subtotal ')).map((l) => `F${numero(l)}`);
+    expect(lista.linhas.at(-1)![5]?.formula).toBe(`SUM(${subtotais.join(',')})`);
+    // O resto da planilha é só valor.
+    for (const celula of lista.linhas.flat()) {
+      if (celula.formula !== undefined) expect(celula.formula.startsWith('=')).toBe(false);
+    }
+    expect(aba(arquivo, 'Detalhe').linhas.flat().some((celula) => celula.formula !== undefined)).toBe(false);
+    expect(aba(arquivo, 'Revisar').linhas.flat().some((celula) => celula.formula !== undefined)).toBe(false);
+  });
+
+  it('as fórmulas, calculadas do zero, dão os mesmos valores que o app e o mesmo TOTAL PREVISTO', () => {
+    const lista = aba(arquivo, 'Lista');
+    const calculadas = calcularFormulas(lista);
+    expect(calculadas.size).toBeGreaterThan(10);
+    const recalculada = valoresRecalculados(lista);
+    lista.linhas.forEach((linha, i) =>
+      linha.forEach((celula, j) => {
+        if (typeof celula.valor === 'number') expect(recalculada[i]![j], `linha ${i + 1}, coluna ${j + 1}`).toBeCloseTo(celula.valor, 9);
+      }),
+    );
+    const totais = recalcularTotais([COCA, PAO_A, PAO_B, LEITE, CERVEJA, AZEITE]);
+    expect(recalculada.at(-1)![5]).toBeCloseTo(totais.totalPrevisto, 9);
+  });
+
+  it('se o comprador muda a quantidade depois da compra, os totais acompanham (é para isso que são fórmulas)', () => {
+    const lista = aba(arquivo, 'Lista');
+    const antes = valoresRecalculados(lista).at(-1)![5] as number;
+    const linhaCoca = lista.linhas.indexOf(linhaDe(lista, 'Refrigerante cola lata 350 ml')!);
+    const editada: AbaEscrita = {
+      ...lista,
+      linhas: lista.linhas.map((linha, i) => (i === linhaCoca ? linha.map((celula, j) => (j === 2 ? { ...celula, valor: 24 } : celula)) : linha)),
+    };
+    const depois = valoresRecalculados(editada);
+    expect(depois.at(-1)![5] as number).toBeCloseTo(antes - 12 * COCA.precoCompra, 9);
+    expect(depois[linhaCoca]![5] as number).toBeCloseTo(24 * COCA.precoCompra, 9);
+  });
+
+  it('sem nenhum item na lista, o TOTAL PREVISTO é só o número 0, sem fórmula de soma vazia', () => {
+    const vazia = aba(montarArquivoLista(montarLista([])), 'Lista');
+    const total = vazia.linhas.at(-1)!;
+    expect(total[0]?.valor).toBe('TOTAL PREVISTO');
+    expect(total[5]).toMatchObject({ valor: 0, formato: 'reais' });
+    expect(total[5]?.formula).toBeUndefined();
   });
 
   it('marcadores no fim da descrição, separados por " · "', () => {
     const lista = aba(arquivo, 'Lista');
-    expect(textoDe(lista, lista.linhas.indexOf(linhaDe(lista, 'Leite integral')!))).toBe('Leite integral 1 L · ZERADO');
-    expect(linhaDe(lista, 'Cerveja')?.[0]?.valor).toBe('Cerveja puro malte lata 350 ml · passa de 8 semanas (embalagem)');
-    expect(linhaDe(lista, 'Azeite')?.[0]?.valor).toBe('Azeite extra virgem 500 ml · passa de 8 semanas (mínimo de 1)');
+    expect(linhaDe(lista, 'Leite integral')?.[6]?.valor).toBe('ZERADO');
+    expect(linhaDe(lista, 'Cerveja')?.[6]?.valor).toBe('passa de 8 semanas (embalagem) · 1 × 12');
+    expect(linhaDe(lista, 'Azeite')?.[6]?.valor).toBe('passa de 8 semanas (mínimo de 1)');
   });
 
   it('o número do marcador de cobertura segue o parâmetro N', () => {
     const outro = montarArquivoLista(
       montarLista([CERVEJA], { parametros: { ...PARAMETROS_PADRAO, estoqueAltoSemanas: 10 } }),
     );
-    expect(linhaDe(aba(outro, 'Lista'), 'Cerveja')?.[0]?.valor).toBe('Cerveja puro malte lata 350 ml · passa de 10 semanas (embalagem)');
+    expect(linhaDe(aba(outro, 'Lista'), 'Cerveja')?.[6]?.valor).toBe('passa de 10 semanas (embalagem) · 1 × 12');
   });
 
   it('RN-19: marcadores de similar nos dois pães', () => {
     const lista = aba(arquivo, 'Lista');
-    expect(linhaDe(lista, 'Pão de forma marca A')?.[0]?.valor).toBe('Pão de forma marca A 400 g · similar: Pão de forma marca B 400 g');
-    expect(linhaDe(lista, 'Pão de forma marca B')?.[0]?.valor).toBe(
-      'Pão de forma marca B 400 g · similar: Pão de forma marca A 400 g, que vende mais — pode ser removido',
+    expect(linhaDe(lista, 'Pão de forma marca A')?.[6]?.valor).toBe('similar: Pão de forma marca B 400 g');
+    expect(linhaDe(lista, 'Pão de forma marca B')?.[6]?.valor).toBe(
+      'similar: Pão de forma marca A 400 g, que vende mais — pode ser removido',
     );
+    expect(linhaDe(lista, 'Pão de forma marca A')?.[0]?.valor).toBe('Pão de forma marca A 400 g');
   });
 
   it('aba Detalhe: 11 colunas e uma linha por item', () => {
@@ -222,16 +306,6 @@ describe('arquivo da lista (contracts/saida-lista-xlsx.md)', () => {
     ]);
   });
 
-  it('só valores: nenhuma célula é fórmula', () => {
-    for (const planilha of arquivo.abas) {
-      for (const linha of planilha.linhas) {
-        for (const celula of linha) {
-          if (typeof celula.valor === 'string') expect(celula.valor.startsWith('=')).toBe(false);
-        }
-      }
-    }
-  });
-
   it('sobrevive à gravação e à releitura do .xlsx', async () => {
     const buffer = await gravarPlanilhaEmBuffer(arquivo);
     const relido = await lerPlanilhaDeBuffer(buffer, arquivo.nomeArquivo);
@@ -239,8 +313,12 @@ describe('arquivo da lista (contracts/saida-lista-xlsx.md)', () => {
     const lista = relido.abas[0]!;
     expect(lista.linhas[0]?.[0]).toBe('Lista de compras — 20/12/2026');
     const total = lista.linhas.find((l) => l[0] === 'TOTAL PREVISTO');
-    expect(total?.[3]).toBe(arredondarCentavos(recalcularTotais([COCA, PAO_A, PAO_B, LEITE, CERVEJA, AZEITE]).totalPrevisto));
-    expect(lista.linhas.find((l) => l[0] === 'Subtotal Bebidas')).toBeDefined();
+    // As fórmulas voltam com o resultado em cache: o leitor não calcula, então é o valor gravado junto da fórmula.
+    expect(total?.[5]).toBeCloseTo(recalcularTotais([COCA, PAO_A, PAO_B, LEITE, CERVEJA, AZEITE]).totalPrevisto, 6);
+    expect(lista.linhas.find((l) => l[0] === 'Subtotal Bebidas')?.[5]).toBeCloseTo(
+      recalcularTotais([COCA, CERVEJA]).subtotais.find((s) => s.categoria === 'Bebidas')!.total,
+      6,
+    );
     const detalhe = relido.abas[1]!;
     expect(detalhe.linhas.find((l) => l[0] === '1001')?.[7]).toBe(36);
   });
@@ -264,6 +342,7 @@ describe('US2: a lista revisada no arquivo', () => {
     origem: 'incluido',
     quantidadeSugerida: 0,
     quantidadeRevisada: 12,
+    precoVenda: 4.99,
     precoCompra: 4.99 * 0.67,
     motivo: 'incluído pelo comprador · vende ~17,5/sem · tem 30',
   });
@@ -274,7 +353,9 @@ describe('US2: a lista revisada no arquivo', () => {
     expect(linhaDe(lista, 'Detergente')).toBeUndefined();
     expect(linhaDe(lista, 'Limpeza')).toBeUndefined();
     expect(linhaDe(lista, 'Subtotal Limpeza')).toBeUndefined();
-    expect(linhaDe(lista, 'Refrigerante laranja')?.[1]?.valor).toBe('12 (1 × 12)');
+    expect(linhaDe(lista, 'Refrigerante laranja')?.[2]?.valor).toBe(12);
+    expect(linhaDe(lista, 'Refrigerante laranja')?.[0]?.valor).toBe('Refrigerante laranja lata 350 ml');
+    expect(linhaDe(lista, 'Refrigerante laranja')?.[6]?.valor).toBe('1 × 12');
   });
 
   it('a aba Detalhe mantém os itens sugeridos ou incluídos, com Sugerido e Revisado, inclusive os zerados', () => {
@@ -294,7 +375,8 @@ describe('US2: a lista revisada no arquivo', () => {
 
   it('o TOTAL PREVISTO só soma os itens que contam', () => {
     const total = aba(arquivo, 'Lista').linhas.at(-1)!;
-    expect(total[3]?.valor).toBe(arredondarCentavos(recalcularTotais([COCA, INCLUIDO]).totalPrevisto));
+    expect(total[5]?.valor).toBeCloseTo(recalcularTotais([COCA, INCLUIDO]).totalPrevisto, 6);
+    expect(valoresRecalculados(aba(arquivo, 'Lista')).at(-1)![5]).toBeCloseTo(recalcularTotais([COCA, INCLUIDO]).totalPrevisto, 9);
   });
 });
 
@@ -348,9 +430,9 @@ describe('US6: os blocos de canal na aba Lista', () => {
   it('a linha do canal tem só o nome, em negrito, e as outras colunas em branco', () => {
     for (const titulo of ['Pedido a fornecedores', 'Distribuidor de bebidas', 'Atacadista', 'Canal a definir']) {
       const linha = linhaDe(lista, titulo)!;
-      expect(linha).toHaveLength(4);
+      expect(linha).toHaveLength(7);
       expect(linha[0]?.negrito).toBe(true);
-      expect(linha.slice(1).map((celula) => celula.valor)).toEqual([null, null, null]);
+      expect(linha.slice(1).map((celula) => celula.valor)).toEqual([null, null, null, null, null, null]);
     }
   });
 
@@ -380,35 +462,51 @@ describe('US6: os blocos de canal na aba Lista', () => {
     ] as const) {
       const linha = linhaDe(lista, `Subtotal ${titulo}`)!;
       expect(linha[0]?.negrito).toBe(true);
-      expect(linha[3]).toMatchObject({ valor: arredondarCentavos(bloco(canal).subtotal), formato: 'reais', negrito: true });
-      expect(linha[1]?.valor).toBeNull();
-      expect(linha[2]?.valor).toBeNull();
+      expect(linha[5]).toMatchObject({ valor: bloco(canal).subtotal, formato: 'reais', negrito: true });
+      expect(linha.slice(1, 5).map((celula) => celula.valor)).toEqual([null, null, null, null]);
     }
   });
 
   it('o subtotal da categoria dentro do canal é só o dos itens daquele canal', () => {
-    const subtotaisDeMercearia = lista.linhas.filter((linha) => linha[0]?.valor === 'Subtotal Mercearia').map((linha) => linha[3]?.valor);
-    expect(subtotaisDeMercearia).toEqual([
-      arredondarCentavos(bloco('fornecedor').categorias[0]!.total),
-      arredondarCentavos(bloco('atacadista').categorias[0]!.total),
-    ]);
+    const subtotaisDeMercearia = lista.linhas.filter((linha) => linha[0]?.valor === 'Subtotal Mercearia').map((linha) => linha[5]?.valor);
+    expect(subtotaisDeMercearia).toEqual([bloco('fornecedor').categorias[0]!.total, bloco('atacadista').categorias[0]!.total]);
   });
 
   it('o TOTAL PREVISTO é o da semana, o mesmo da lista sem canais', () => {
     const total = lista.linhas.at(-1)!;
     expect(total[0]?.valor).toBe('TOTAL PREVISTO');
-    expect(total[3]?.valor).toBe(arredondarCentavos(totais.totalPrevisto));
+    expect(total[5]?.valor).toBeCloseTo(totais.totalPrevisto, 6);
     const semCanais = montarArquivoLista(montarLista(COM_CANAL.map(({ canal: _canal, ...semCanal }) => semCanal)));
-    expect(aba(semCanais, 'Lista').linhas.at(-1)![3]?.valor).toBe(total[3]?.valor);
+    expect(aba(semCanais, 'Lista').linhas.at(-1)![5]?.valor).toBe(total[5]?.valor);
   });
 
-  it('cada linha de item mantém Produto, Qtd, Preço compra e Total, como na lista única', () => {
+  it('as fórmulas dos canais, calculadas do zero, dão os subtotais e o TOTAL PREVISTO da semana', () => {
+    const recalculada = valoresRecalculados(lista);
+    lista.linhas.forEach((linha, i) =>
+      linha.forEach((celula, j) => {
+        if (typeof celula.valor === 'number') expect(recalculada[i]![j], `linha ${i + 1}, coluna ${j + 1}`).toBeCloseTo(celula.valor, 9);
+      }),
+    );
+    const doCanal = (titulo: string) => recalculada[lista.linhas.findIndex((linha) => linha[0]?.valor === `Subtotal ${titulo}`)]![5];
+    expect(doCanal('Pedido a fornecedores')).toBeCloseTo(bloco('fornecedor').subtotal, 9);
+    expect(doCanal('Distribuidor de bebidas')).toBeCloseTo(bloco('distribuidor').subtotal, 9);
+    expect(recalculada.at(-1)![5]).toBeCloseTo(totais.totalPrevisto, 9);
+    // O subtotal do canal soma as linhas de subtotal das categorias dele, não os itens.
+    const subtotalDoCanal = linhaDe(lista, 'Subtotal Pedido a fornecedores')!;
+    expect(subtotalDoCanal[5]?.formula).toMatch(/^SUM\(F\d+\)$/);
+  });
+
+  it('cada linha de item mantém Produto, Par, Qtd, Preço venda, Preço compra e Total, como na lista única', () => {
     const linha = linhaDe(lista, 'Refrigerante cola lata 350 ml')!;
-    expect(linha).toHaveLength(4);
+    expect(linha).toHaveLength(7);
     expect(linha[0]?.quebraTexto).toBe(true);
-    expect(linha[1]?.valor).toBe('36 (3 × 12)');
-    expect(linha[2]).toMatchObject({ valor: arredondarCentavos(COCA.precoCompra), formato: 'reais' });
-    expect(linha[3]).toMatchObject({ valor: arredondarCentavos(COCA.total), formato: 'reais' });
+    expect(linha[0]?.valor).toBe('Refrigerante cola lata 350 ml');
+    expect(linha[6]?.valor).toBe('3 × 12');
+    expect(linha[1]?.valor).toBe(60);
+    expect(linha[2]?.valor).toBe(36);
+    expect(linha[3]).toMatchObject({ valor: 4.99, formato: 'reais' });
+    expect(linha[4]).toMatchObject({ valor: COCA.precoCompra, formato: 'reais' });
+    expect(linha[5]).toMatchObject({ valor: COCA.total, formato: 'reais' });
   });
 
   it('sem canal registrado, não há linhas de canal e a lista é a de sempre', () => {
@@ -450,8 +548,8 @@ describe('US6: os blocos de canal na aba Lista', () => {
     const relido = await lerPlanilhaDeBuffer(await gravarPlanilhaEmBuffer(arquivo), arquivo.nomeArquivo);
     const linhas = relido.abas[0]!.linhas;
     expect(linhas.find((l) => l[0] === 'Pedido a fornecedores')).toBeDefined();
-    expect(linhas.find((l) => l[0] === 'Subtotal Distribuidor de bebidas')?.[3]).toBe(arredondarCentavos(bloco('distribuidor').subtotal));
-    expect(linhas.find((l) => l[0] === 'Subtotal Canal a definir')?.[3]).toBe(arredondarCentavos(bloco('a_definir').subtotal));
-    expect(linhas.find((l) => l[0] === 'TOTAL PREVISTO')?.[3]).toBe(arredondarCentavos(totais.totalPrevisto));
+    expect(linhas.find((l) => l[0] === 'Subtotal Distribuidor de bebidas')?.[5]).toBeCloseTo(bloco('distribuidor').subtotal, 6);
+    expect(linhas.find((l) => l[0] === 'Subtotal Canal a definir')?.[5]).toBeCloseTo(bloco('a_definir').subtotal, 6);
+    expect(linhas.find((l) => l[0] === 'TOTAL PREVISTO')?.[5]).toBeCloseTo(totais.totalPrevisto, 6);
   });
 });

@@ -272,7 +272,8 @@ function lerListaDoApp(abas, nomeArquivo) {
   const linhaDoTotal = lista?.data.find((linha) => normalizar(textoDaCelula(linha[0])) === 'TOTAL PREVISTO');
   const total = linhaDoTotal?.slice(1).find((celula) => typeof celula === 'number' && Number.isFinite(celula));
   if (total === undefined) throw new ErroDeUso(`Não achei o "TOTAL PREVISTO" na aba "Lista" de "${nomeArquivo}".`);
-  return { itens, total, editados };
+  // O arquivo guarda o total sem arredondar (é uma fórmula); a comparação usa o valor em reais, com centavos.
+  return { itens, total: Math.round(total * 100) / 100, editados };
 }
 
 // ---------- A lista manual ----------

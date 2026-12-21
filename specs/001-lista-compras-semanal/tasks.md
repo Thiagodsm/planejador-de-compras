@@ -171,11 +171,11 @@ description: "Lista de tarefas da feature 001-lista-compras-semanal"
     - linha 4: o cabeçalho Produto | Qtd | Preço compra | Total;
   - formatação:
     - categoria, "Subtotal <categoria>" e "TOTAL PREVISTO" em negrito;
-    - Qtd "36 (3 × 12)" como texto, e número quando não há embalagem;
+    - Qtd sempre número; nome do produto sem acréscimos; marcadores e embalagem ("3 × 12") na coluna G, "Observações" (mudou em 20/12/2026, a pedido do comprador);
     - valores em R$ com 2 casas, iguais aos do app;
   - marcadores "ZERADO", "passa de 8 semanas (embalagem)" e "passa de 8 semanas (mínimo de 1)";
   - "Detalhe" com as 11 colunas do contrato e "Revisar" com as 4 colunas e os textos de alerta do contrato;
-  - nenhuma fórmula. Gravar com `tests/apoio/xlsx-node.ts` e reler o arquivo para conferir
+  - fórmulas só na aba "Lista" (mudou em 20/12/2026, a pedido do comprador: preço de compra, total do item, subtotais e TOTAL PREVISTO, com o resultado em cache; `tests/apoio/formulas.ts` recalcula tudo do zero). Gravar com `tests/apoio/xlsx-node.ts` e reler o arquivo para conferir
 - [X] T028 [US1] Escrever `tests/e2e/lista-semanal.test.ts` (depende das T016 a T018):
   - fluxo: ler as fixtures, validar, converter, rodar `gerarLista` (data 2026-12-20, período de 10/10/2026 a 18/12/2026, parâmetros padrão), montar e gravar o arquivo e relê-lo;
   - o arquivo relido bate com `lista-esperada.json`:

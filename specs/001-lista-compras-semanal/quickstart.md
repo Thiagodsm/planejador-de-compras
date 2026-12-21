@@ -77,7 +77,7 @@ Esperado:
 Esperado:
 - todas as telas cabem na largura do celular, sem zoom nem rolagem lateral;
 - o arquivo `lista-compras-AAAA-MM-DD.xlsx` abre com as abas "Lista", "Detalhe" e "Revisar";
-- a aba "Lista" cabe na largura da tela, não tem fórmulas e traz a quantidade alterada ([contracts/saida-lista-xlsx.md](./contracts/saida-lista-xlsx.md)).
+- a aba "Lista" cabe na largura da tela, traz a quantidade alterada e mostra os totais (preço de compra, total do item, subtotais e TOTAL PREVISTO são fórmulas: ao mudar uma quantidade no Excel, os totais acompanham) ([contracts/saida-lista-xlsx.md](./contracts/saida-lista-xlsx.md)).
 
 Acessibilidade (T086), no computador, com os mesmos arquivos de exemplo:
 1. Percorra cada aba só com o teclado (Tab, Shift+Tab, Enter, Espaço e as setas nas abas). Todo botão e todo campo é alcançado, o foco aparece em todos (anel azul), nada prende o foco e as setas trocam de aba.

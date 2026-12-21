@@ -172,7 +172,7 @@ Nenhum item do Technical Context ficou como NEEDS CLARIFICATION.
 
 ## D-10 — Excel de saída
 
-- **Decisão**: arquivo `lista-compras-AAAA-MM-DD.xlsx` com três abas: "Lista", com 4 colunas; "Detalhe"; e "Revisar". O arquivo tem só valores, larguras de coluna pensadas para a tela do celular e negrito nas linhas de categoria e de totais. O formato está em [contracts/saida-lista-xlsx.md](./contracts/saida-lista-xlsx.md).
+- **Decisão**: arquivo `lista-compras-AAAA-MM-DD.xlsx` com três abas: "Lista", com 7 colunas (Produto, Par, Qtd, Preço venda, Preço compra, Total e Observações); "Detalhe"; e "Revisar". O nome do produto é a descrição original; os marcadores (ZERADO, similar, passa de N semanas, embalagem) ficam na coluna G, que o comprador pode ocultar. Larguras de coluna pensadas para a tela do celular e negrito nas linhas de categoria e de totais. Na aba "Lista", o preço de compra, o total do item, os subtotais e o TOTAL PREVISTO são fórmulas (2026-12-20, pedido do comprador: a "LISTA FINAL pós compra" dele já é assim). A biblioteca de escrita grava só a fórmula, sem o resultado, e alguns visualizadores de celular e leitores simples não calculam e mostrariam a célula vazia. Por isso um complemento da gravação (`complementoDeResultados`) acrescenta o resultado calculado, em `<v>`, a cada fórmula. O formato está em [contracts/saida-lista-xlsx.md](./contracts/saida-lista-xlsx.md).
 - **Motivo**: FR-016, FR-017 e princípio IV.
 - **Alternativas**:
   - CSV: sem abas e sem formatação;

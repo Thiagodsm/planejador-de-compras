@@ -17,7 +17,7 @@ Gera a lista de compras da semana de um mini mercado autônomo a partir de duas 
 2. Aba **Gerar**: envie os dois arquivos (juntos ou um de cada vez, em qualquer ordem) e informe a data de início e a de fim das vendas. As duas datas contam. Se quiser, preencha o ajuste da semana (percentual por categoria) e envie a lista da semana anterior.
 3. Toque em **Gerar lista**. A aba **Revisar** mostra primeiro as decisões pendentes (produtos que parecem o mesmo, itens que merecem atenção) e depois a lista por categoria, com o **TOTAL PREVISTO** sempre à vista.
 4. Confira o estoque na prateleira e ajuste as quantidades, inclua produtos ou zere itens. O total acompanha cada mudança.
-5. Toque em **Baixar Excel**. O arquivo `lista-compras-AAAA-MM-DD.xlsx` tem as abas "Lista" (a que se usa no celular), "Detalhe" e "Revisar", e não tem fórmulas.
+5. Toque em **Baixar Excel**. O arquivo `lista-compras-AAAA-MM-DD.xlsx` tem as abas "Lista" (a que se usa no celular), "Detalhe" e "Revisar". Na "Lista", o nome do produto é o do planograma e os avisos do app ficam na última coluna, "Observações", que você pode ocultar. O preço de compra, o total de cada item, os subtotais e o TOTAL PREVISTO são fórmulas: se você corrigir uma quantidade no Excel depois da compra, os totais acompanham.
 
 Os cenários completos, com os arquivos de exemplo e o resultado esperado de cada passo, estão em [`specs/001-lista-compras-semanal/quickstart.md`](specs/001-lista-compras-semanal/quickstart.md).
 

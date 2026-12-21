@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { montarArquivoLista } from '../../src/planilhas/escrever';
 import { validarEntrada } from '../../src/planilhas/validar';
 import { gerarLista, itensNaLista } from '../../src/regras/lista';
-import { arredondarCentavos } from '../../src/regras/precos';
 import type { EntradaCalculo, ListaCompras } from '../../src/regras/tipos';
 import { PARAMETROS_PADRAO } from '../../src/regras/tipos';
 import { INICIO_EXEMPLO, FIM_EXEMPLO } from '../apoio/fixture';
@@ -109,7 +108,7 @@ describe('SC-010: desempenho com 1.000 produtos', () => {
     const detalhe = relido.abas[1]!.linhas.slice(1);
     expect(detalhe).toHaveLength(lista.itens.filter((item) => !item.aguardandoConfirmacao).length);
     const total = relido.abas[0]!.linhas.find((linha) => linha[0] === 'TOTAL PREVISTO');
-    expect(total?.[3]).toBe(arredondarCentavos(lista.totalPrevisto));
+    expect(total?.[5]).toBeCloseTo(lista.totalPrevisto, 6);
     expect(relido.abas[2]!.linhas.length - 1).toBe(lista.revisar.length);
   });
 });

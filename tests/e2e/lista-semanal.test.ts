@@ -9,7 +9,9 @@ import { canalDoItem, gerarLista, itensNaLista, listaRevisada } from '../../src/
 import { arredondarCentavos } from '../../src/regras/precos';
 import { marcadorSimilar } from '../../src/regras/texto';
 import type { AjusteSemana, ConfiguracaoComprador, EntradaCalculo, PlanilhaLida } from '../../src/regras/tipos';
+import { montarArquivoLista } from '../../src/planilhas/escrever';
 import { gravarERelerArquivo, lerEntradaDeExemplo } from '../apoio/fixture';
+import { valoresRecalculados } from '../apoio/formulas';
 import { StorageFalso } from '../apoio/storage-falso';
 import { caminhoFixture, lerPlanilhaDoDisco } from '../apoio/xlsx-node';
 
@@ -105,16 +107,24 @@ describe('lista semanal ponta a ponta (planilhas de exemplo)', () => {
     for (const [categoria, subtotal] of Object.entries(esperado.padrao.subtotais)) {
       const linha = linhasLista.find((l) => l[0] === `Subtotal ${categoria}`);
       expect(linha, `Subtotal ${categoria}`).toBeDefined();
-      expect(linha?.[3]).toBe(arredondarCentavos(subtotal));
+      expect(linha?.[5]).toBeCloseTo(subtotal, 6);
     }
     const total = linhasLista.find((l) => l[0] === 'TOTAL PREVISTO');
-    expect(total?.[3]).toBe(arredondarCentavos(esperado.padrao.totalPrevisto));
-    expect(total?.[3]).toBe(1209.24);
+    expect(total?.[5]).toBeCloseTo(esperado.padrao.totalPrevisto, 6);
+    expect(arredondarCentavos(total?.[5] as number)).toBe(1209.24);
 
     // Revisar: ID e alerta, comparados como conjunto.
     const alertas = relido.abas[2]!.linhas.slice(1).map((l) => `${l[0]}|${l[2]}`).sort();
     const alertasEsperados = esperado.padrao.revisar.map((r) => `${idDoAlerta(r)}|${r.alerta}`).sort();
     expect(alertas).toEqual(alertasEsperados);
+  });
+
+  it('caso padrão: as fórmulas da aba Lista, calculadas do zero, dão o TOTAL PREVISTO de R$ 1.209,24', async () => {
+    const lista = gerarLista(await lerEntradaDeExemplo());
+    const planilha = montarArquivoLista(lista).abas[0]!;
+    const total = valoresRecalculados(planilha).at(-1)![5] as number;
+    expect(total).toBeCloseTo(esperado.padrao.totalPrevisto, 6);
+    expect(arredondarCentavos(total)).toBe(1209.24);
   });
 
   it('caso padrão: o motor chega aos mesmos valores sem passar pelo arquivo (total sem arredondar)', async () => {
@@ -131,11 +141,15 @@ describe('lista semanal ponta a ponta (planilhas de exemplo)', () => {
 
   it('caso padrão: prioridades e marcas aparecem na aba Lista', async () => {
     const relido = await gravarERelerArquivo(gerarLista(await lerEntradaDeExemplo()));
-    const produtos = relido.abas[0]!.linhas.map((l) => String(l[0] ?? ''));
-    const zerados = produtos.filter((p) => p.includes('ZERADO'));
+    // O nome fica como no planograma (coluna A); as marcas vão para a coluna G, "Observações".
+    const linhas = relido.abas[0]!.linhas;
+    expect(linhas[3]?.[6]).toBe('Observações');
+    const observacoes = (parte: string) => String(linhas.find((l) => String(l[0] ?? '').includes(parte))?.[6] ?? '');
+    const zerados = linhas.filter((l) => String(l[6] ?? '').includes('ZERADO'));
     expect(zerados).toHaveLength(4); // 1022, 1027, 1029 e 1033
-    expect(produtos.find((p) => p.includes('CERVEJA MARCAK'))).toContain('passa de 8 semanas (embalagem)');
-    expect(produtos.find((p) => p.includes('AZEITE'))).toContain('passa de 8 semanas (mínimo de 1)');
+    for (const linha of zerados) expect(String(linha[0])).not.toMatch(/ZERADO| · /);
+    expect(observacoes('CERVEJA MARCAK')).toContain('passa de 8 semanas (embalagem)');
+    expect(observacoes('AZEITE')).toContain('passa de 8 semanas (mínimo de 1)');
   });
 
   it('+30% em Bebidas: só Bebidas muda, e o total fecha em R$ 1.487,82', async () => {
@@ -155,7 +169,7 @@ describe('lista semanal ponta a ponta (planilhas de exemplo)', () => {
     }
     expect(lista.totalPrevisto).toBeCloseTo(esperado.ajusteBebidas30.totalPrevisto, 6);
     const total = relido.abas[0]!.linhas.find((l) => l[0] === 'TOTAL PREVISTO');
-    expect(total?.[3]).toBe(1487.82);
+    expect(arredondarCentavos(total?.[5] as number)).toBe(1487.82);
     expect(relido.abas[0]!.linhas[1]?.[0]).toContain('Ajuste da semana: Bebidas +30%');
   });
 
@@ -225,7 +239,7 @@ describe('lista revisada pelo comprador (US2)', () => {
 
     expect(lista.totalPrevisto).toBeCloseTo(esperado.revisado.totalPrevisto, 6);
     const total = relido.abas[0]!.linhas.find((l) => l[0] === 'TOTAL PREVISTO');
-    expect(total?.[3]).toBe(1273.11);
+    expect(arredondarCentavos(total?.[5] as number)).toBe(1273.11);
   });
 });
 
@@ -278,7 +292,7 @@ describe('caso com configuração (US3): grupos, similares e lista anterior', ()
       const dentro = linhasDoCanal(linhasLista, bloco.titulo);
       for (const [categoria, subtotal] of Object.entries(bloco.categorias)) {
         const linha = dentro.find((l) => l[0] === `Subtotal ${categoria}`);
-        expect(linha?.[3], `Subtotal ${categoria} em ${bloco.titulo}`).toBe(arredondarCentavos(subtotal));
+        expect(linha?.[5], `Subtotal ${categoria} em ${bloco.titulo}`).toBeCloseTo(subtotal, 6);
       }
     }
     expect(lista.subtotais.map((s) => s.categoria)).toEqual(Object.keys(esperadoConfiguracao.subtotais));
@@ -286,7 +300,7 @@ describe('caso com configuração (US3): grupos, similares e lista anterior', ()
       expect(lista.subtotais.find((s) => s.categoria === categoria)?.total, `Subtotal da semana, ${categoria}`).toBeCloseTo(subtotal, 6);
     }
     const total = linhasLista.find((l) => l[0] === 'TOTAL PREVISTO');
-    expect(total?.[3]).toBe(1034.31);
+    expect(arredondarCentavos(total?.[5] as number)).toBe(1034.31);
     expect(lista.totalPrevisto).toBeCloseTo(esperadoConfiguracao.totalPrevisto, 6);
 
     const alertas = relido.abas[2]!.linhas.slice(1).map((l) => `${l[0]}|${l[2]}`).sort();
@@ -444,19 +458,32 @@ describe('caso com canais de compra (US6)', () => {
     }
   });
 
+  it('com canais, as fórmulas calculadas do zero dão cada subtotal de canal e o TOTAL PREVISTO de R$ 1.034,31', async () => {
+    const lista = gerarLista(await lerEntradaComConfiguracao());
+    const planilha = montarArquivoLista(lista).abas[0]!;
+    const recalculada = valoresRecalculados(planilha);
+    for (const bloco of esperadoConfiguracao.blocosCanal) {
+      const indice = planilha.linhas.findIndex((linha) => linha[0]?.valor === `Subtotal ${bloco.titulo}`);
+      expect(recalculada[indice]![5], `Subtotal ${bloco.titulo}`).toBeCloseTo(bloco.subtotal, 6);
+    }
+    expect(arredondarCentavos(recalculada.at(-1)![5] as number)).toBe(1034.31);
+  });
+
   it('o arquivo relido tem os quatro blocos, cada item no canal dele, os subtotais e o mesmo TOTAL PREVISTO', async () => {
     const lista = gerarLista(await lerEntradaComConfiguracao());
     const linhas = (await gravarERelerArquivo(lista)).abas[0]!.linhas;
 
     for (const bloco of esperadoConfiguracao.blocosCanal) {
       const dentro = linhasDoCanal(linhas, bloco.titulo);
-      expect(linhas.find((linha) => linha[0] === `Subtotal ${bloco.titulo}`)?.[3], `Subtotal ${bloco.titulo}`).toBe(
-        arredondarCentavos(bloco.subtotal),
+      expect(linhas.find((linha) => linha[0] === `Subtotal ${bloco.titulo}`)?.[5], `Subtotal ${bloco.titulo}`).toBeCloseTo(
+        bloco.subtotal,
+        6,
       );
       for (const [categoria, subtotal] of Object.entries(bloco.categorias)) {
         expect(dentro.find((linha) => linha[0] === categoria), `${categoria} em ${bloco.titulo}`).toBeDefined();
-        expect(dentro.find((linha) => linha[0] === `Subtotal ${categoria}`)?.[3], `Subtotal ${categoria} em ${bloco.titulo}`).toBe(
-          arredondarCentavos(subtotal),
+        expect(dentro.find((linha) => linha[0] === `Subtotal ${categoria}`)?.[5], `Subtotal ${categoria} em ${bloco.titulo}`).toBeCloseTo(
+          subtotal,
+          6,
         );
       }
       for (const id of bloco.itens) {
@@ -465,7 +492,7 @@ describe('caso com canais de compra (US6)', () => {
         expect(naLinha, `${id} (${descricao}) em ${bloco.titulo}`).toHaveLength(1);
       }
     }
-    expect(linhas.find((linha) => linha[0] === 'TOTAL PREVISTO')?.[3]).toBe(1034.31);
+    expect(arredondarCentavos(linhas.find((linha) => linha[0] === 'TOTAL PREVISTO')?.[5] as number)).toBe(1034.31);
     // Cada produto aparece uma vez só, no canal dele: 21 itens no Detalhe e 21 linhas de item no total dos blocos.
     const itensNosBlocos = esperadoConfiguracao.blocosCanal.reduce((soma, bloco) => soma + bloco.itens.length, 0);
     expect(itensNosBlocos).toBe(esperadoConfiguracao.itens.length);

@@ -6,7 +6,7 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import lerXlsx from 'read-excel-file/node';
 import escreverXlsx from 'write-excel-file/node';
-import { paraFolhasDaBiblioteca } from '../../src/planilhas/escrever';
+import { complementoDeResultados, paraFolhasDaBiblioteca } from '../../src/planilhas/escrever';
 import { planilhaDeAbas } from '../../src/planilhas/ler';
 import type { ArquivoPlanilha, PlanilhaLida } from '../../src/regras/tipos';
 
@@ -25,5 +25,5 @@ export async function lerPlanilhaDeBuffer(buffer: Buffer, nomeArquivo: string): 
 }
 
 export async function gravarPlanilhaEmBuffer(arquivo: ArquivoPlanilha): Promise<Buffer> {
-  return escreverXlsx(paraFolhasDaBiblioteca(arquivo)).toBuffer();
+  return escreverXlsx(paraFolhasDaBiblioteca(arquivo), { features: [complementoDeResultados(arquivo)] }).toBuffer();
 }

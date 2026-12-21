@@ -15,6 +15,7 @@
 - As respostas anteriores do negócio foram incorporadas a partir de `docs/prompt-especificacao.md` (seção 15.1): depósito, mercadoria em trânsito, giro baixo, embalagens das bebidas e setor de pedidos.
 - Q: Quais são os limites de "giro baixo" e de "relativamente caro", e quanto se pede quando o item caro chega a 1 unidade? → A: giro baixo = menos de 1 venda por semana; caro = preço de venda a partir de R$ 20. Quando o item caro chega a 1 unidade, pede cerca de 4 semanas de venda, com mínimo de 1 unidade.
 - Observação do negócio junto com essa resposta: "muitas vezes o valor mínimo vai estar errado, por isso é importante a planilha de histórico". → As decisões usam o histórico de vendas como referência, e os valores mínimos cadastrados no planograma (Mínimo crítico) não entram na decisão (RN-14). Isso resolve a pendência E.
+- Q (2026-12-20, pedido do comprador após usar a lista): O arquivo pode trazer mais informações, como a "LISTA FINAL pós compra" que o comprador monta à mão, e o valor final pode ser uma fórmula? → A: sim. A aba "Lista" passa a ter Produto, Par, Qtd, Preço venda, Preço compra e Total (a divisão por categoria com subtotais continua como estava), e o preço de compra, o total de cada item, os subtotais e o TOTAL PREVISTO são fórmulas, para os totais acompanharem uma quantidade corrigida no Excel depois da compra. Isso substitui a regra anterior de "só valores" (FR-017) e a embalagem "36 (3 × 12)" na coluna Qtd: a Qtd agora é sempre um número. Pedido seguinte do comprador, no mesmo dia: o nome do produto fica exatamente como no planograma, e tudo o que o app acrescenta (ZERADO, similar, "passa de N semanas" e a embalagem "3 × 12") vai para uma coluna própria no fim, "Observações", que ele pode ocultar depois sem afetar nenhum total.
 - Q: Para que lado arredondar para a embalagem, e quais embalagens usar como padrão? → A: para o múltiplo mais próximo, com mínimo de 1 embalagem. Cerveja usa 12 por padrão. Fora das bebidas, compra por unidade até o comprador registrar a embalagem.
 - Q: A lista deve sair separada por canal de compra? → A: lista única nesta versão. A separação por canal (pedido a fornecedores, distribuidor de bebidas, atacadista) entra como melhoria futura de prioridade baixa (US6), com o canal de cada produto registrado uma vez e lembrado.
 - Q: Para itens que vendem bem, como a Coca-Cola lata (~18 por semana), quanto o sistema deve sugerir quando ela está com 19, 23 ou 30 unidades? → A: compra quando o estoque dá para menos de 1,5 semana de venda e repõe até cobrir 3 semanas, arredondando para a embalagem (Coca: 19 → 36, 23 → 24, 30 → nada). Isso reproduz as falas do comprador e a lista manual de 10/03/2026. Vale para itens que vendem 1 ou mais por semana (RN-15) e resolve a parte da pendência D sobre gatilho, lote e a Coca entre 20 e 30.
@@ -95,7 +96,7 @@ Antes de baixar, o comprador revê a lista com o motivo de cada item. É aqui qu
 
 Os totais mudam na hora, e o arquivo baixado reflete exatamente a lista revisada.
 
-**Why this priority**: a conferência física é uma etapa validada do processo (RN-07). Além disso, a saída não tem fórmulas: um ajuste feito no Excel depois do download deixaria os totais errados.
+**Why this priority**: a conferência física é uma etapa validada do processo (RN-07). Além disso, no arquivo baixado o preço de compra, o total de cada item, os subtotais e o TOTAL PREVISTO são fórmulas: um ajuste de quantidade feito no Excel depois da compra atualiza os totais.
 
 **Independent Test**: gerar uma lista e então alterar, remover e incluir itens. Conferir que o arquivo baixado tem as quantidades e os totais revisados.
 
@@ -274,11 +275,11 @@ O usuário registra uma vez onde cada produto é comprado: pedido a fornecedor, 
 **Saída**
 
 - **FR-016**: O sistema MUST gerar um arquivo Excel com três partes:
-  1. a lista agrupada por categoria, com as colunas Produto, Quantidade (com a embalagem quando houver, ex.: "36 (3 × 12)"), Preço de compra estimado e Total, mais o subtotal de cada categoria e o TOTAL PREVISTO;
+  1. a lista agrupada por categoria, com as colunas Produto, Par, Quantidade (sempre um número), Preço de venda, Preço de compra estimado, Total e, na última coluna, Observações (ZERADO, similar, passa de N semanas e a embalagem, ex.: "3 × 12"), mais o subtotal de cada categoria e o TOTAL PREVISTO. O nome do produto é sempre a descrição original do planograma;
   2. uma aba de detalhe com quantidade atual, nível de par, venda semanal e motivo;
   3. uma aba "Revisar" com os itens que ficaram fora da compra e o motivo de cada um.
 - **FR-017**: O arquivo MUST:
-  - conter só valores, sem fórmulas nem macros;
+  - ter fórmulas só para o preço de compra, o total de cada item, os subtotais e o TOTAL PREVISTO, cada uma com o resultado já calculado guardado junto (para aparecer também em visualizadores que não calculam), e nenhuma macro;
   - ser legível em apps de planilha de celular, sem rolagem lateral na visão principal;
   - ter a data da lista no nome.
 - **FR-018**: Até a entrega da US6, a lista MUST ser única e completa, sem excluir categorias por padrão (RN-11), como no processo de hoje. O TOTAL PREVISTO MUST representar o investimento da semana inteira.
@@ -500,7 +501,7 @@ O usuário registra uma vez onde cada produto é comprado: pedido a fornecedor, 
   - pelo menos 80% das quantidades sugeridas são aceitas sem edição ou ficam a no máximo 1 embalagem de diferença;
   - o TOTAL PREVISTO fica dentro de ±15% do total manual.
 - **SC-006**: 100% dos erros de entrada indicam em português o arquivo e a aba, e a coluna ou a linha quando houver.
-- **SC-007**: A lista baixada abre nos apps de planilha de celular mais comuns sem fórmulas e sem rolagem lateral na visão principal.
+- **SC-007**: A lista baixada abre nos apps de planilha de celular mais comuns, mostrando os totais, e sem rolagem lateral na visão principal.
 - **SC-008**: Nenhum conteúdo dos relatórios sai do aparelho do usuário.
 - **SC-009**: Nenhuma sugestão leva um produto a mais de N semanas de cobertura. A exceção é quando a menor embalagem já passa disso, e nesse caso o item é sinalizado.
 - **SC-010**: Com um planograma de até 1.000 produtos, a lista sugerida aparece em até 5 segundos depois do envio dos arquivos.

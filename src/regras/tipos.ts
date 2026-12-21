@@ -313,7 +313,10 @@ export interface ArquivoEnviado {
 export type FormatoCelula = 'reais' | 'texto' | 'decimal1';
 
 export interface CelulaEscrita {
+  /** O valor da célula. Numa célula com `formula`, é o resultado já calculado (o valor em cache). */
   valor: string | number | null;
+  /** Fórmula da célula, sem o "=" no começo (por exemplo "C7*E7"). Só as abas com totais usam. */
+  formula?: string;
   negrito?: boolean;
   quebraTexto?: boolean;
   formato?: FormatoCelula;
